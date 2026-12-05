@@ -116,3 +116,32 @@ $("formProduto").addEventListener("submit", async (e) => {
     await reloadAll();
   } catch {}
 });
+
+// ---------- Pedidos ----------
+async function loadPedidos() {
+  pedidos = await api("GET", "/api/pedidos");
+  $("tblPedidos").innerHTML = pedidos.map((p) => `
+    <tr><td>${p.id}</td><td>${new Date(p.dataPedido).toLocaleString()}</td>
+    <td>${esc(p.cliente?.username)}</td>
+    <td>${p.produtos.map((x) => esc(x.nome)).join(", ")}</td>
+    <td>${esc(p.status)}</td>
+    <td>${p.pagamento ? `#${p.pagamento.id} ${esc(p.pagamento.status)}` : "-"}</td>
+    <td><button onclick="excluirPedido(${p.id})">Excluir</button></td></tr>`).join("");
+  fillSelect($("selPedido"), pedidos, (p) => `Pedido #${p.id} - ${esc(p.cliente?.username)} (${money(totalPedido(p))})`);
+  sugerirValor();
+}
+
+const totalPedido = (p) => p.produtos.reduce((s, x) => s + x.preco, 0);
+
+async function excluirPedido(id) {
+  try { await api("DELETE", `/api/pedidos/${id}`); await reloadAll(); } catch {}
+}
+
+$("formPedido").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const produtosIds = [...document.querySelectorAll("#chkProdutos input:checked")].map((c) => Number(c.value));
+  try {
+    await api("POST", "/api/pedidos", { clienteId: Number(e.target.clienteId.value), produtosIds });
+    await reloadAll();
+  } catch {}
+});
