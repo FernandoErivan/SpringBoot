@@ -145,3 +145,42 @@ $("formPedido").addEventListener("submit", async (e) => {
     await reloadAll();
   } catch {}
 });
+
+// ---------- Pagamentos ----------
+async function loadPagamentos() {
+  const pagamentos = await api("GET", "/api/pagamentos");
+  $("tblPagamentos").innerHTML = pagamentos.map((p) => `
+    <tr><td>${p.id}</td><td>${money(p.valor)}</td><td>${esc(p.metodo)}</td><td>${esc(p.status)}</td>
+    <td><button onclick="atualizarStatus(${p.id}, 'APROVADO')">Aprovar</button>
+        <button onclick="atualizarStatus(${p.id}, 'RECUSADO')">Recusar</button>
+        <button onclick="excluirPagamento(${p.id})">Excluir</button></td></tr>`).join("");
+}
+
+// Preenche o valor do pagamento com o total do pedido selecionado
+function sugerirValor() {
+  const p = pedidos.find((x) => x.id === Number($("selPedido").value));
+  if (p) $("formPagamento").valor.value = totalPedido(p).toFixed(2);
+}
+
+$("selPedido").addEventListener("change", sugerirValor);
+
+async function atualizarStatus(id, status) {
+  try { await api("PATCH", `/api/pagamentos/${id}/status`, { status }); await reloadAll(); } catch {}
+}
+
+async function excluirPagamento(id) {
+  try { await api("DELETE", `/api/pagamentos/${id}`); await reloadAll(); } catch {}
+}
+
+$("formPagamento").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = e.target;
+  try {
+    await api("POST", "/api/pagamentos", {
+      pedidoId: Number(f.pedidoId.value),
+      valor: Number(f.valor.value),
+      metodo: f.metodo.value,
+    });
+    await reloadAll();
+  } catch {}
+});
