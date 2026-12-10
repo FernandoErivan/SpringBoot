@@ -184,3 +184,23 @@ $("formPagamento").addEventListener("submit", async (e) => {
     await reloadAll();
   } catch {}
 });
+
+// ---------- Geral ----------
+async function reloadAll() {
+  try {
+    await loadClientes();
+    await loadProdutos();
+    await loadPedidos();
+    await loadPagamentos();
+  } catch (e) {
+    log("Erro ao carregar dados: " + e.message, true);
+  }
+}
+
+$("btnHello").addEventListener("click", async () => {
+  try { $("hello").textContent = await api("GET", "/api/v1/cliente/hello"); } catch {}
+});
+
+$("btnReload").addEventListener("click", reloadAll);
+
+reloadAll();
