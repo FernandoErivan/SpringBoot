@@ -185,7 +185,6 @@ $("formPagamento").addEventListener("submit", async (e) => {
   } catch {}
 });
 
-// ---------- Geral ----------
 async function reloadAll() {
   try {
     await loadClientes();
